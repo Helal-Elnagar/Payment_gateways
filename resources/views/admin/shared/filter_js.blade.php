@@ -1,0 +1,67 @@
+<script>
+    getData({'searchArray' : searchArray()})
+
+    function searchArray() {
+        var searchArray = {} ;
+        $('.search-input').each(function(key, input) {
+            searchArray[$(this).attr('name')] = $(this).val()
+        });
+        return  searchArray
+    }
+
+    $(document).on('change', '.search-input', function (e) {
+        e.preventDefault();
+        getData({'searchArray' : searchArray()} )
+    });
+
+    $(document).on('keyup', '.search-input', function (e) {
+        e.preventDefault();
+        getData({'searchArray' : searchArray()} )
+    });
+
+    $(document).on('click', '.pagination a', function (e) {
+        e.preventDefault();
+        getData({page : $(this).attr('href').split('page=')[1]  , 'searchArray' : searchArray() } )
+    });
+
+    $('.table_loader').fadeOut('slow');
+
+
+    function getData(array) {
+        $.ajax({
+            type: "get",
+            url: "{{$index_route}}",
+            data: array,
+            dataType: "json",
+            cache: false ,
+            beforeSend: function() {
+                $('.table_loader').fadeIn('slow');
+            },
+            success: function (response) {
+                $('.table_content_append').html(response.html);
+                $('.table_loader').fadeOut('slow');
+            },
+            error: function(xhr, status, error) {
+                $('.table_loader').fadeOut('slow');
+                console.error('AJAX Error:', error);
+
+                // Show user-friendly error message
+                $('.table_content_append').html(`
+                    <div class="d-flex flex-column w-100 align-center mt-4">
+                        <img src="{{ asset('admin/app-assets/images/pages/404.png') }}" alt="">
+                        <span class="mt-2 text-danger" style="font-family: cairo">{{ __('admin.error_loading_data') }}</span>
+                        <button class="btn btn-primary mt-2" onclick="getData({'searchArray' : searchArray()})">
+                            {{ __('admin.retry') }}
+                        </button>
+                    </div>
+                `);
+            }
+        });
+    }
+
+    $('.clean-input').on('click' ,function(){
+        $(this).siblings('input').val(null);
+        $(this).siblings('select').val(null);
+        getData({'searchArray' : searchArray()} )
+    });
+</script>
